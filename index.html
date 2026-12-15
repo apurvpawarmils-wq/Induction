@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Induction Hub</title>
+<style>
+:root{--bg:#f3f5fb;--card:#fff;--tx:#15182b;--mu:#667089;--ln:#e5e8f1;--br:#4f46e5;--br2:#0ea5e9;--pend:#f59e0b;--sch:#3b82f6;--done:#10b981;--blk:#ef4444;--okfg:#047857;--sh:0 8px 28px rgba(31,41,100,.08);color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1017;--card:#171b27;--tx:#e8ebf5;--mu:#97a0b8;--ln:#262c3c;--okfg:#6ee7b7;--sh:0 8px 28px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:15px/1.45 'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx);background-image:radial-gradient(900px 400px at 8% -10%,rgba(79,70,229,.13),transparent),radial-gradient(700px 360px at 100% 0,rgba(14,165,233,.13),transparent);background-attachment:fixed}
+h1,h2,h3,h4{margin:0}h2{font-size:20px}h3{font-size:16px;margin-bottom:6px}
+.mu{color:var(--mu)}.sm{font-size:12.5px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.top{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:10px 18px;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--ln)}
+.brand{display:flex;gap:10px;align-items:center;font-size:17px}
+.logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;background:linear-gradient(135deg,var(--br),var(--br2))}.logo.big{width:56px;height:56px;font-size:20px;margin:0 auto 10px;border-radius:16px}
+.live{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mu)}.live i{width:8px;height:8px;border-radius:50%;background:var(--done);animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(16,185,129,.6)}100%{box-shadow:0 0 0 9px rgba(16,185,129,0)}}
+.chip{padding:3px 11px;border-radius:99px;background:var(--ln);font-size:12.5px;font-weight:600}
+main{max-width:1050px;margin:0 auto;padding:16px}
+.banner{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 18px;background:linear-gradient(90deg,var(--br),var(--br2));color:#fff;font-size:13.5px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;box-shadow:var(--sh);animation:up .35s both}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.lift{cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}.lift:hover{transform:translateY(-3px);border-color:var(--br)}
+.empty{text-align:center;color:var(--mu);padding:28px}
+button{font:inherit;cursor:pointer}
+.btn{background:linear-gradient(135deg,var(--br),var(--br2));color:#fff;border:0;border-radius:11px;padding:9px 18px;font-weight:600;transition:transform .12s,opacity .12s}.btn:hover{transform:translateY(-1px)}.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.ghost{background:transparent;color:var(--tx);border:1px solid var(--ln);border-radius:11px;padding:8px 14px}.ghost:hover{border-color:var(--br);color:var(--br)}.ghost.sm{padding:4px 10px;font-size:12.5px}
+input,select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:11px;padding:9px 12px;min-width:0;width:100%}input:focus{outline:2px solid var(--br);outline-offset:-1px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto}.tabs button{border:0;background:transparent;color:var(--mu);padding:8px 16px;border-radius:99px;font-weight:600;white-space:nowrap}.tabs button.on{background:var(--br);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}.stat{text-align:center}.stat b{display:block;font-size:30px;line-height:1.1}.stat span{font-size:12.5px;color:var(--mu)}
+.cards,.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}.tiles{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.tile{display:flex;flex-direction:column;gap:6px}.grp{margin:16px 0 8px;color:var(--mu);font-size:12.5px;text-transform:uppercase;letter-spacing:.06em}
+.bar{height:8px;border-radius:9px;background:rgba(245,158,11,.25);overflow:hidden;display:flex;margin:10px 0}.bar i{display:block;height:100%;transition:width .5s}.bar .d{background:var(--done)}.bar .s{background:var(--sch)}
+.wait{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:6px;font-size:13px}.wait.ok{color:var(--okfg)}
+.tag{padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}.tag.pend{background:rgba(245,158,11,.18);color:#b45309}.tag.sch{background:rgba(59,130,246,.16);color:#2563eb}.tag.done{background:rgba(16,185,129,.16);color:var(--okfg)}
+@media(prefers-color-scheme:dark){.tag.pend{color:#fbbf24}.tag.sch{color:#93c5fd}}
+.search{margin-bottom:6px}.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:8px 0}
+.pills{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 14px}.pill{border:1px solid var(--ln);background:var(--card);color:var(--mu);border-radius:99px;padding:5px 12px;font-size:13px;transition:all .12s}.pill.on{background:var(--br);border-color:var(--br);color:#fff}
+.split{display:grid;grid-template-columns:300px 1fr;gap:14px;align-items:start}#list{display:flex;flex-direction:column;gap:10px}
+.task{padding:11px 13px}.task.sel{border-color:var(--br);box-shadow:0 0 0 2px var(--br)}
+.hhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+.dates{display:flex;gap:7px;overflow-x:auto;padding:6px 0 10px}.dchip{flex:0 0 auto;width:56px;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:13px;padding:6px 0;display:flex;flex-direction:column;align-items:center;transition:all .12s}.dchip small{color:var(--mu);font-size:11px}.dchip b{font-size:18px}.dchip.on{background:linear-gradient(135deg,var(--br),var(--br2));border-color:transparent;color:#fff}.dchip.on small{color:#e0e7ff}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:11px;overflow:hidden}.seg button{border:0;background:transparent;color:var(--mu);padding:6px 13px}.seg button.on{background:var(--br);color:#fff}
+.legend{display:flex;gap:10px;font-size:12px;color:var(--mu);align-items:center}.legend i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:3px}.legend .f{background:rgba(16,185,129,.4)}.legend .t{background:rgba(148,163,184,.5)}.legend .b{background:rgba(239,68,68,.45)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:7px;margin:14px 0}
+.slot{border:2px solid transparent;border-radius:10px;padding:8px 0;font-size:13px;font-weight:600;background:rgba(16,185,129,.14);color:var(--okfg);transition:transform .1s}.slot:hover:not(:disabled){transform:scale(1.06)}.slot.p{border-color:var(--br);background:var(--br);color:#fff}.slot.t{background:rgba(148,163,184,.16);color:var(--mu);cursor:not-allowed;text-decoration:line-through}.slot.b{background:rgba(239,68,68,.14);color:var(--blk);cursor:not-allowed}
+.act{margin-top:12px;padding-top:12px;border-top:1px dashed var(--ln)}.sum{font-size:15px}
+.welcome{display:flex;gap:16px;align-items:center;margin-bottom:16px;flex-wrap:wrap}.welcome>div{flex:1;min-width:200px}.next{margin-top:6px;padding:7px 11px;background:rgba(79,70,229,.1);border-radius:10px;font-size:13.5px}
+.rg{fill:none;stroke:var(--ln);stroke-width:8}.rp{fill:none;stroke:url(#gr);stroke:var(--br);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .8s}svg text{fill:var(--tx);font-weight:700;font-size:15px}
+.tl{position:relative;padding-left:26px}.tl:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--ln)}.ti{position:relative;margin-bottom:12px}.ti .dot{position:absolute;left:-24px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--pend);box-shadow:0 0 0 4px var(--bg)}.ti.sch .dot{background:var(--sch)}.ti.done .dot{background:var(--done)}.when{margin-top:6px;font-size:13.5px}
+.hero{min-height:75vh;display:grid;place-items:center}.login{width:min(380px,92vw);text-align:center;padding:28px 24px;display:flex;flex-direction:column;gap:12px}.login h1{font-size:22px}input.big{text-align:center;font-size:22px;letter-spacing:.4em}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(10,12,24,.55);display:grid;place-items:center;padding:14px;backdrop-filter:blur(3px)}.sheet{background:var(--card);border-radius:18px;padding:20px;width:min(480px,100%);max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:10px;animation:up .25s both}
+.code{font-size:34px;font-weight:800;letter-spacing:.25em;text-align:center;padding:12px;border-radius:14px;background:rgba(79,70,229,.1)}.bl{padding:6px 0;border-bottom:1px solid var(--ln);font-size:13.5px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center}.toast{padding:10px 16px;border-radius:12px;color:#fff;font-weight:600;box-shadow:var(--sh);animation:up .25s both}.toast.ok{background:#059669}.toast.err{background:#dc2626}
+@media(max-width:800px){.split{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media print{.top,.banner,.noprint,#toast{display:none!important}body{background:#fff;color:#000}.card{box-shadow:none}}
+#busy{position:fixed;top:0;left:0;right:0;height:3px;z-index:70;background:linear-gradient(90deg,var(--br),var(--br2),var(--br));background-size:200% 100%;animation:slide 1s linear infinite}@keyframes slide{to{background-position:-200% 0}}
+.login.wide{width:min(520px,94vw)}.who3{display:grid;grid-template-columns:1fr 1fr;gap:12px}.whobtn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 10px;border:1px solid var(--ln);border-radius:16px;background:var(--card);color:var(--tx);transition:all .15s}.whobtn:hover{border-color:var(--br);transform:translateY(-3px);box-shadow:var(--sh)}.whobtn span{font-size:30px}.whobtn small{color:var(--mu);font-size:12px}
+button.tile{text-align:left;color:var(--tx);font:inherit}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}.pc{display:flex;flex-direction:column;gap:6px}
+.av summary{list-style:none;cursor:pointer;margin-top:4px}.av summary::-webkit-details-marker{display:none}.week{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:4px}
+.day{display:flex;flex-direction:column;align-items:center;padding:5px 0;border-radius:10px;background:rgba(148,163,184,.15)}.day small{color:var(--mu);font-size:11px}.day b{font-size:16px;line-height:1.1}.day span{font-size:11.5px;font-weight:700}.day.ok{background:rgba(16,185,129,.17);color:var(--okfg)}.day.low{background:rgba(245,158,11,.18);color:#b45309}.day.no span{color:var(--mu);font-weight:400}
+@media(prefers-color-scheme:dark){.day.low{color:#fbbf24}}
+.fr{padding:5px 0;border-top:1px dashed var(--ln);font-size:13px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.fr b{min-width:78px}.rng{background:rgba(16,185,129,.15);color:var(--okfg);border-radius:8px;padding:1px 8px;font-weight:600}
+</style>
+</head>
+<body>
+<div id="busy" hidden></div>
+<header class="top"><div class="brand"><span class="logo">IH</span><b>Induction Hub</b></div>
+<div class="row"><span id="live" class="live" hidden><i></i>Live · <span id="upd"></span></span><span id="who" class="chip" hidden></span><button id="out" class="ghost sm" hidden onclick="signOut()">Sign out</button></div></header>
+<div id="banner" class="banner" hidden></div>
+<main id="app"></main>
+<div id="modal" class="ov" hidden onclick="if(event.target===this)closeModal()"></div>
+<div id="toast"></div>
+
+<script>
+const A={admin:'',code:'',role:'',screen:'',as:null,tab:'ov',timer:null,pick:new Set()};let S={};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const API_URL='https://script.google.com/macros/s/AKfycbw-zj47STYc9bMNW0G2-J4vGutmLf5jyDLhUSeMB3O4a6WzAXSln3xCGy3gXREFeoYn/exec';   // GitHub mode: paste your Apps Script Web app URL between the quotes. Leave empty when served by Apps Script.
+let _p=0;const fin=()=>{_p=Math.max(0,_p-1);if(!_p)$('busy').hidden=true;};
+const run=(fn,...a)=>{_p++;$('busy').hidden=false;
+ if(API_URL)return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:a})}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error);return j.data;}).finally(fin);
+ return new Promise((ok,no)=>google.script.run.withSuccessHandler(r=>{fin();ok(r);}).withFailureHandler(e=>{fin();no(new Error(e.message||e));})[fn](...a));};
+const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const mins=t=>+t.slice(0,2)*60+ +t.slice(3,5),hhmm=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const cls=s=>s==='Pending'?'pend':s==='Scheduled'?'sch':'done';
+const ov=(s,e,r)=>r.start?(s<mins(r.end)&&e>mins(r.start)):false;
+function pretty(ds){if(!ds)return '';const d=new Date(ds+'T00:00:00');return isNaN(d)?ds:d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});}
+function bar(d,s,t){return t?`<div class="bar"><i class="d" style="width:${d*100/t}%"></i><i class="s" style="width:${(s-d)*100/t}%"></i></div>`:'<div class="bar"></div>';}
+function toast(t,ok){const d=document.createElement('div');d.className='toast '+(ok?'ok':'err');d.textContent=t;$('toast').appendChild(d);setTimeout(()=>d.remove(),4500);}
+function modal(h){const m=$('modal');m.innerHTML='<div class="sheet">'+h+'</div>';m.hidden=false;}function closeModal(){$('modal').hidden=true;}
+function stamp(){$('upd').textContent=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});}
+
+/* ---------- entry: click your name, no codes (HR uses an admin code) ---------- */
+const remember=t=>{try{localStorage.setItem('ih_tok',t);}catch(e){}},forget=()=>{try{localStorage.removeItem('ih_tok');}catch(e){}};
+function resetUI(){clearInterval(A.timer);A.role='';A.code='';A.admin='';A.as=null;A.screen='';closeModal();['banner','who','out','live'].forEach(i=>$(i).hidden=true);}
+function signOut(){forget();showLogin();}
+function showLogin(){resetUI();
+ $('app').innerHTML=`<div class="hero"><div class="login card wide"><div class="logo big">IH</div><h1>Welcome to Induction Hub</h1><p class="mu" style="margin:0">Who are you?</p>
+ <div class="who3"><button class="whobtn" onclick="pickRole('head')"><span>🧑‍💼</span><b>I’m a Head</b><small>Unit · Function · Department · Section</small></button>
+ <button class="whobtn" onclick="pickRole('joinee')"><span>🆕</span><b>I’m a New Joinee</b><small>See who to meet and when</small></button></div>
+ <button class="ghost sm" onclick="pickRole('hr')">HR login</button></div></div>`;
+ getDir().catch(()=>{});}
+let _dirT=0;async function getDir(force){if(!A.dir||force||Date.now()-_dirT>60000){A.dir=await run('getDirectory');_dirT=Date.now();}return A.dir;}
+async function pickRole(r){
+ if(r==='hr'){$('app').innerHTML=`<div class="hero"><div class="login card"><div class="logo big">IH</div><h3>HR login</h3><input id="code" class="big" type="password" placeholder="••••••" autofocus><button class="btn" onclick="doLogin()">Continue →</button><button class="ghost sm" onclick="showLogin()">← Back</button></div></div>`;$('code').addEventListener('keydown',e=>e.key==='Enter'&&doLogin());return;}
+ $('app').innerHTML='<div class="card empty">Loading…</div>';
+ try{const d=await getDir(true);r==='head'?headPicker(d):joineePicker(d);}catch(e){toast(e.message,false);showLogin();}}
+function headPicker(d){const L={UH:'Unit Head',FH:'Function Heads',DH:'Department Heads',SH:'Section Heads'};
+ $('app').innerHTML=`<div class="row between"><h2>Tap your designation</h2><button class="ghost sm" onclick="showLogin()">← Back</button></div><input id="hs" class="search" placeholder="Search…" oninput="filterTiles()">`+
+ ['UH','FH','DH','SH'].map(l=>{const hs=d.heads.filter(x=>x.level===l);return hs.length?`<h4 class="grp">${L[l]}</h4><div class="tiles">${hs.map(x=>`<button class="tile card lift" data-t="${esc((x.designation+' '+x.department).toLowerCase())}" onclick="askPw('head','${esc(x.id)}')"><b>${esc(x.designation)}</b><span class="mu sm">📍 ${esc(x.location||'—')}</span></button>`).join('')}</div>`:'';}).join('');}
+function joineePicker(d){$('app').innerHTML=`<div class="row between"><h2>Tap your name</h2><button class="ghost sm" onclick="showLogin()">← Back</button></div>`+
+ (d.joinees.length?`<input id="hs" class="search" placeholder="Search…" oninput="filterTiles()"><div class="tiles">${d.joinees.map(x=>`<button class="tile card lift" data-t="${esc((x.name+' '+x.department).toLowerCase())}" onclick="askPw('joinee','${esc(x.id)}')"><b>${esc(x.name)}</b><span class="mu sm">${esc([x.function,x.department].filter(Boolean).join(' · '))}</span></button>`).join('')}</div>`:'<div class="card empty">Your name isn’t here yet. Please ask HR to add you.</div>');}
+function askPw(role,id){const d=A.dir,item=role==='head'?d.heads.find(x=>x.id===id):d.joinees.find(x=>x.id===id),label=role==='head'?item.designation:item.name;A.pw={role,id};
+ $('app').innerHTML=`<div class="hero"><div class="login card"><div class="logo big">IH</div><h3>${esc(label)}</h3><p class="mu sm" style="margin:0">Enter your password</p>
+ <input id="pw" class="big" type="password" placeholder="••••••" autofocus><label class="sm mu"><input type="checkbox" id="rem" style="width:auto"> Stay signed in on this device</label>
+ <button class="btn" onclick="doPw()">Continue →</button><button class="ghost sm" onclick="pickRole('${role}')">← Back</button></div></div>`;
+ $('pw').addEventListener('keydown',e=>e.key==='Enter'&&doPw());}
+async function doPw(){const p=$('pw').value.trim();if(!p)return;const b=document.querySelector('.login .btn');b.disabled=true;b.textContent='Checking…';
+ if(!await enter((A.pw.role==='head'?'hd:':'jn:')+A.pw.id+':'+p,false,$('rem').checked)){b.disabled=false;b.textContent='Continue →';$('pw').select();}}
+function filterTiles(){const q=$('hs').value.toLowerCase();document.querySelectorAll('.tile').forEach(t=>t.hidden=!t.dataset.t.includes(q));}
+async function enter(c,silent,rem){
+ try{const r=await run('login',c);A.code=c;A.role=r.role;A.admin=r.role==='hr'?c:'';$('who').textContent=r.role==='hr'?'HR Admin':r.label;
+  ['who','out','live'].forEach(i=>$(i).hidden=false);clearInterval(A.timer);A.timer=setInterval(tick,40000);first(r);if(r.role!=='hr'&&rem)remember(c);return true;}
+ catch(e){if(!silent)toast(e.message,false);return false;}}
+async function doLogin(){const c=$('code').value.trim();if(!c)return;const b=document.querySelector('.login .btn');b.disabled=true;b.textContent='Checking…';if(!await enter(c)){b.disabled=false;b.textContent='Continue →';}}
+async function boot(){let t=null;try{t=localStorage.getItem('ih_tok');}catch(e){}
+ if(t){$('app').innerHTML='<div class="card empty">Opening your screen…</div>';if(await enter(t,true,true))return;forget();}showLogin();}
+function first(r){if(r.role==='hr'){A.screen='hr';A.tab='ov';A.data=r.data;stamp();renderHR();}
+ else if(r.role==='head'){A.screen='head';A.v=r.data.v;A.b=r.data.b;stamp();initHeadState();renderHead();}
+ else{A.screen='joinee';A.jv=r.data;stamp();renderJoinee();}}
+function tick(){if(document.hidden||!A.role||!$('modal').hidden)return;const ae=document.activeElement;if(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))return;
+ if(A.screen==='hr'){if(A.tab!=='add')loadHR();}else if(A.screen==='head')loadHead(true);else if(A.screen==='joinee')loadJoinee();}
+
+/* ---------- HR ---------- */
+async function loadHR(tab){A.screen='hr';A.as=null;A.code=A.admin;$('banner').hidden=true;if(tab)A.tab=tab;
+ try{A.data=await run('getAdminData',A.admin);stamp();renderHR();}catch(e){toast(e.message,false);}}
+function renderHR(){const d=A.data,J=d.joinees,T=J.reduce((s,j)=>s+j.total,0),SC=J.reduce((s,j)=>s+j.scheduled,0),DN=J.reduce((s,j)=>s+j.done,0);
+ const tabs=[['ov','Overview'],['hd','Heads & sections'],['add','＋ New joinee']];
+ const body=A.tab==='ov'?hrOverview(J,T,SC,DN):A.tab==='hd'?hrHeads(d.heads):hrAdd(d.heads);
+ $('app').innerHTML=`<nav class="tabs">${tabs.map(t=>`<button class="${A.tab===t[0]?'on':''}" onclick="loadHR('${t[0]}')">${t[1]}</button>`).join('')}</nav>`+body;
+ if(A.tab==='add')updCnt();}
+function hrOverview(J,T,SC,DN){const st=(n,l,c)=>`<div class="stat card"><b style="color:var(${c})">${n}</b><span>${l}</span></div>`;
+ return `<div class="stats">${st(J.length,'Joinees','--br')}${st(T-SC,'Waiting for a time','--pend')}${st(SC-DN,'Scheduled','--sch')}${st(DN,'Completed','--done')}</div>`+
+ (J.length?`<div class="cards">${J.map(joineeCard).join('')}</div>`:'<div class="card empty">No joinees yet. Add the first one from “＋ New joinee”.</div>');}
+function waitHTML(items){const w=items.filter(i=>i.status==='Pending');
+ return w.length?`<div class="wait"><span class="mu sm">Waiting on</span>${w.slice(0,5).map(x=>`<span class="tag pend">${esc(x.designation)}</span>`).join('')}${w.length>5?`<span class="mu sm">+${w.length-5} more</span>`:''}</div>`:'<div class="wait ok">✓ Every meeting has a time</div>';}
+function joineeCard(j){return `<div class="card lift" onclick="viewAsJoinee('${esc(j.id)}')"><div class="row between"><div><b>${esc(j.name)}</b><div class="mu sm">${esc([j.function,j.department].filter(Boolean).join(' · '))} · joins ${esc(pretty(j.doj))}</div></div><span class="chip">${j.scheduled}/${j.total}</span></div>${bar(j.done,j.scheduled,j.total)}${waitHTML(j.items)}<div class="mu sm">Password <b>${esc(j.viewCode)}</b> · tap to open their screen</div></div>`;}
+function boardCard(j){return `<div class="card"><div class="row between"><div><b>${esc(j.joinee)}</b><div class="mu sm">${esc(j.department||'')} · joins ${esc(pretty(j.joiningDate))}</div></div><span class="chip">${j.scheduled}/${j.total}</span></div>${bar(j.done,j.scheduled,j.total)}${waitHTML(j.items)}</div>`;}
+function hrHeads(H){const L={UH:'Unit Head',FH:'Function Heads',DH:'Department Heads',SH:'Section Heads'};
+ return `<p class="mu sm" style="margin:0 0 8px">Each head’s password is in the <b>AccessCode</b> column of the Heads tab in your Sheet.</p><input id="hs" class="search" placeholder="Search a head or department…" oninput="filterHeads()">`+['UH','FH','DH','SH'].map(l=>{const hs=H.filter(h=>h.level===l);
+  return hs.length?`<h4 class="grp">${L[l]}</h4><div class="tiles">${hs.map(h=>`<div class="tile card lift" data-t="${esc((h.designation+' '+h.department+' '+h.function).toLowerCase())}" onclick="viewAsHead('${esc(h.id)}')"><b>${esc(h.designation)}</b><span class="mu sm">📍 ${esc(h.location||'—')}</span><div class="row">${h.pending?`<span class="tag pend">${h.pending} to schedule</span>`:''}${h.scheduled?`<span class="tag sch">${h.scheduled} booked</span>`:''}${h.done?`<span class="tag done">${h.done} done</span>`:''}${!h.pending&&!h.scheduled&&!h.done?'<span class="mu sm">No meetings yet</span>':''}</div></div>`).join('')}</div>`:'';}).join('');}
+function filterHeads(){const q=$('hs').value.toLowerCase();document.querySelectorAll('.tile').forEach(t=>t.hidden=!t.dataset.t.includes(q));}
+function hrAdd(H){A.pick=new Set(H.map(h=>h.id));
+ return `<div class="card"><h3>New joinee</h3><div class="fgrid"><input id="jn" placeholder="Full name"><input id="jf" placeholder="Function"><input id="jd" placeholder="Department"><input id="jg" placeholder="Designation"><input id="jj" type="date"><input id="jp" placeholder="Joinee password (blank = auto)"></div>
+ <div class="row between" style="margin-top:10px"><b>Who should they meet? <span id="cnt" class="chip"></span></b><div class="row"><button class="ghost sm" onclick="pickSet('all')">All</button><button class="ghost sm" onclick="pickSet('top')">UH + FH</button><button class="ghost sm" onclick="pickSet('none')">None</button></div></div>
+ <div class="pills">${H.map(h=>`<button class="pill on" data-id="${esc(h.id)}" data-l="${esc(h.level)}" onclick="togglePill(this)">${esc(h.designation)}</button>`).join('')}</div>
+ <button class="btn" onclick="addJ()">Create joinee &amp; meeting list</button></div>`;}
+function updCnt(){if($('cnt'))$('cnt').textContent=A.pick.size+' selected';}
+function togglePill(b){const id=b.dataset.id;A.pick.has(id)?A.pick.delete(id):A.pick.add(id);b.classList.toggle('on',A.pick.has(id));updCnt();}
+function pickSet(m){document.querySelectorAll('.pill').forEach(b=>{const on=m==='all'||(m==='top'&&['UH','FH'].includes(b.dataset.l));b.classList.toggle('on',on);on?A.pick.add(b.dataset.id):A.pick.delete(b.dataset.id);});updCnt();}
+async function addJ(){try{const r=await run('addJoinee',A.admin,$('jn').value.trim(),$('jf').value.trim(),$('jd').value.trim(),$('jg').value.trim(),$('jj').value,[...A.pick],$('jp').value.trim());
+ modal(`<h3>Joinee added ✓</h3><p style="margin:0">Give the joinee this <b>password</b>. They open the app, tap <b>I’m a New Joinee</b>, pick their name and enter it:</p><div class="code">${esc(r.viewCode)}</div><button class="btn" onclick="closeModal();loadHR('ov')">Done</button>`);}catch(e){toast(e.message,false);}}
+function setBanner(t){$('banner').innerHTML=`<span>👁 ${t}</span><button class="ghost sm" style="color:#fff;border-color:#fff8" onclick="backHR()">← Back to HR</button>`;$('banner').hidden=false;}
+function viewAsHead(id){const h=A.data.heads.find(x=>x.id===id);A.code=A.admin+'|'+id;A.as='head';setBanner(`Viewing <b>${esc(h.designation)}</b>’s screen — you can schedule on their behalf`);loadHead();}
+function viewAsJoinee(id){const j=A.data.joinees.find(x=>x.id===id);A.code=A.admin+'|'+id;A.as='joinee';setBanner(`Viewing <b>${esc(j.name)}</b>’s screen`);loadJoinee();}
+function backHR(){loadHR();}
+
+/* ---------- head ---------- */
+const curTask=()=>A.v.tasks.find(t=>t.meeting.MeetingID===S.sel);
+function initSel(){const t=curTask();if(t){S.date=t.meeting.Date||ymd(new Date());S.loc=t.meeting.Location||A.v.head.location||'';}}
+function initHeadState(){const f=A.v.tasks.find(t=>t.meeting.Status==='Pending')||A.v.tasks[0];S={sel:f?f.meeting.MeetingID:null,date:null,start:null,dur:30,loc:'',tab:'mine'};initSel();}
+function setHead(r){A.v=r.v;A.b=r.b;stamp();renderHead();}
+async function loadHead(keep){A.screen='head';
+ try{const r=await run('getHeadScreen',A.code);A.v=r.v;A.b=r.b;stamp();
+  if(!keep||!S.sel||!A.v.tasks.some(t=>t.meeting.MeetingID===S.sel))initHeadState();
+  renderHead();}catch(e){toast(e.message,false);}}
+function renderHead(){const v=A.v,open=v.tasks.filter(t=>t.meeting.Status==='Pending').length;
+ const tabs=[['mine','My meetings'+(open?` · ${open} to schedule`:'')],['all','Everyone’s progress']];
+ $('app').innerHTML=`<div class="card hhead"><div><h2>${esc(v.head.designation)}</h2><div class="mu sm">📍 ${esc(v.head.location||'')}</div></div><button class="ghost" onclick="openBlock()">⛔ Block my time</button></div>
+ <nav class="tabs">${tabs.map(t=>`<button class="${S.tab===t[0]?'on':''}" onclick="S.tab='${t[0]}';renderHead()">${t[1]}</button>`).join('')}</nav>`+
+ (S.tab==='mine'?'<div class="split"><div id="list"></div><div id="pane"></div></div>':`<div class="cards">${A.b.map(boardCard).join('')||'<div class="card empty">No joinees yet.</div>'}</div>`);
+ if(S.tab==='mine'){renderList();renderPane();}}
+function renderList(){const o={Pending:0,Scheduled:1,Done:2},ts=[...A.v.tasks].sort((a,b)=>o[a.meeting.Status]-o[b.meeting.Status]);
+ $('list').innerHTML=ts.length?ts.map(t=>{const m=t.meeting;return `<div class="card task lift ${m.MeetingID===S.sel?'sel':''}" onclick="selectTask('${esc(m.MeetingID)}')"><div class="row between"><b>${esc(t.joinee)}</b><span class="tag ${cls(m.Status)}">${m.Status==='Pending'?'To schedule':m.Status}</span></div><div class="mu sm">${esc(t.department||'')}</div>${m.Date?`<div class="sm">📅 ${esc(pretty(m.Date))} · ${esc(m.StartTime)}–${esc(m.EndTime)}</div>`:''}</div>`;}).join(''):'<div class="card empty">No joinees assigned to you yet.</div>';}
+function slotHTML(t){const v=A.v,date=S.date,sd=mins(v.dayStart),ed=mins(v.dayEnd),id=t.meeting.MeetingID;
+ const taken=t.busy.filter(b=>b.date===date),mine=v.tasks.filter(x=>x.meeting.MeetingID!==id&&x.meeting.Status!=='Pending'&&x.meeting.Date===date).map(x=>({start:x.meeting.StartTime,end:x.meeting.EndTime})),blk=v.blocked.filter(b=>b.Date===date).map(b=>({start:b.StartTime,end:b.EndTime}));
+ const now=new Date(),today=date===ymd(now),nm=now.getHours()*60+now.getMinutes();let h='';
+ for(let s=sd;s+30<=ed;s+=30){const e=s+S.dur;let c='';
+  if(blk.some(r=>ov(s,e,r)))c='b';else if(e>ed||(today&&s<nm)||taken.some(r=>ov(s,e,r))||mine.some(r=>ov(s,e,r)))c='t';else if(S.start===s)c='p';
+  h+=`<button class="slot ${c}" ${c==='b'||c==='t'?'disabled':''} onclick="pickCell(${s})">${hhmm(s)}</button>`;}
+ return h;}
+function renderPane(){const t=curTask(),p=$('pane');if(!t){p.innerHTML='';return;}const m=t.meeting;
+ if(m.Status==='Done'){p.innerHTML=`<div class="card"><h3>${esc(t.joinee)}</h3><p style="margin:0">✓ Completed — ${esc(pretty(m.Date))}, ${esc(m.StartTime)}–${esc(m.EndTime)}</p></div>`;return;}
+ const days=[];for(let i=0;i<14;i++){const d=new Date();d.setDate(d.getDate()+i);days.push(d);}const sel=S.start!=null;
+ p.innerHTML=`<div class="card"><h3>Pick a time for ${esc(t.joinee)}</h3>
+ <div class="dates">${days.map(d=>{const s=ymd(d);return `<button class="dchip ${s===S.date?'on':''}" onclick="pickDate('${s}')"><small>${DOW[d.getDay()]}</small><b>${d.getDate()}</b><small>${MON[d.getMonth()]}</small></button>`;}).join('')}</div>
+ <div class="row between"><div class="seg">${[30,45,60].map(n=>`<button class="${S.dur===n?'on':''}" onclick="pickDur(${n})">${n} min</button>`).join('')}</div><div class="legend"><span><i class="f"></i>Free</span><span><i class="t"></i>Taken</span><span><i class="b"></i>Blocked</span></div></div>
+ <div class="slots">${slotHTML(t)}</div><input placeholder="📍 Location / room" value="${esc(S.loc)}" oninput="S.loc=this.value">
+ <div class="row between act"><div class="sum">${sel?`<b>${esc(pretty(S.date))}</b> · ${hhmm(S.start)}–${hhmm(S.start+S.dur)}`:'<span class="mu">Select a green slot</span>'}</div>
+ <div class="row">${m.Status==='Scheduled'?`<button class="ghost" onclick="doDone('${esc(m.MeetingID)}')">✓ Mark done</button>`:''}<button class="btn" ${sel?'':'disabled'} onclick="confirmSlot()">${m.Status==='Pending'?'Confirm meeting':'Reschedule'}</button></div></div></div>`;
+ const a=p.querySelector('.dchip.on'),ds=p.querySelector('.dates');if(a&&ds)ds.scrollLeft=a.offsetLeft-ds.offsetLeft-80;}
+function selectTask(id){S.sel=id;S.start=null;initSel();renderList();renderPane();}
+function pickDate(d){S.date=d;S.start=null;renderPane();}function pickDur(n){S.dur=n;S.start=null;renderPane();}function pickCell(s){S.start=s;renderPane();}
+async function confirmSlot(){const t=curTask(),btn=document.querySelector('#pane .btn');if(btn){btn.disabled=true;btn.textContent='Saving…';}
+ try{const r=await run('scheduleMeeting',A.code,t.meeting.MeetingID,S.date,hhmm(S.start),hhmm(S.start+S.dur),(S.loc||'').trim());S.start=null;setHead(r);toast('Meeting scheduled ✓',true);}
+ catch(e){toast(e.message,false);await loadHead(true);}}
+async function doDone(id){try{setHead(await run('markDone',A.code,id));toast('Marked as done ✓',true);}catch(e){toast(e.message,false);}}
+function openBlock(){const v=A.v;modal(`<h3>Block my time</h3><p class="mu sm" style="margin:0">Blocked times turn red for everyone who schedules with you.</p>
+ <div class="fgrid"><input id="bd" type="date" value="${ymd(new Date())}"><input id="bs" type="time" value="09:00"><input id="be" type="time" value="10:00"><input id="br" placeholder="Reason (optional)"></div>
+ <button class="btn" onclick="doBlock()">Block this time</button>
+ ${v.blocked.length?'<h4 class="grp">Your blocked times</h4>'+v.blocked.map(b=>`<div class="row between bl"><span>${esc(pretty(b.Date))} · ${esc(b.StartTime)}–${esc(b.EndTime)} ${esc(b.Reason)}</span><button class="ghost sm" onclick="doUnblock('${esc(b.BlockID)}')">Remove</button></div>`).join(''):''}
+ <button class="ghost" onclick="closeModal()">Close</button>`);}
+async function doBlock(){try{setHead(await run('blockTime',A.code,$('bd').value,$('bs').value,$('be').value,$('br').value.trim()));toast('Time blocked',true);openBlock();}catch(e){toast(e.message,false);}}
+async function doUnblock(id){try{setHead(await run('unblock',A.code,id));openBlock();}catch(e){toast(e.message,false);}}
+
+/* ---------- joinee ---------- */
+async function loadJoinee(){A.screen='joinee';try{A.jv=await run('getJoineeView',A.code);stamp();renderJoinee();}catch(e){toast(e.message,false);}}
+const fmtDur=m=>m<=0?'—':m<60?m+'m':(m%60?(m/60).toFixed(1):m/60)+'h';
+const rangeMins=r=>r.reduce((s,x)=>s+mins(x[1])-mins(x[0]),0);
+function availHTML(av){if(!av||!av.length)return '';
+ const strip=av.map(d=>{const m=rangeMins(d.free),c=m>=60?'ok':m>0?'low':'no',dt=new Date(d.date+'T00:00:00');return `<div class="day ${c}"><small>${DOW[dt.getDay()]}</small><b>${dt.getDate()}</b><span>${fmtDur(m)}</span></div>`;}).join('');
+ const det=av.map(d=>`<div class="fr"><b>${esc(pretty(d.date))}</b>${d.free.length?d.free.map(r=>`<span class="rng">${r[0]}–${r[1]}</span>`).join(''):'<span class="mu"> No free time</span>'}</div>`).join('');
+ return `<details class="av"><summary><div class="week">${strip}</div><span class="mu sm">Free time per day · tap for exact times</span></summary>${det}</details>`;}
+function personCard(i){const st=i.status;
+ return `<div class="card pc"><div class="row between"><b>${esc(i.designation)}</b><span class="tag ${cls(st)}">${st==='Pending'?'Time awaited':st}</span></div>
+ <div class="mu sm">${esc(i.coverage||'')}</div>
+ <div class="when">${i.date?`📅 <b>${esc(pretty(i.date))}</b> · ${esc(i.start)}–${esc(i.end)} · `:''}📍 ${esc(i.location||'')}${i.contact?` · ☎ ${esc(i.contact)}`:''}</div>${st==='Pending'?availHTML(i.avail):''}</div>`;}
+function renderJoinee(){const v=A.jv,it=v.items,T=it.length,SC=it.filter(i=>i.status!=='Pending').length,DN=it.filter(i=>i.status==='Done').length,today=ymd(new Date());
+ const next=it.find(i=>i.status==='Scheduled'&&i.date>=today),C=2*Math.PI*34,off=C*(1-(T?SC/T:0));
+ $('app').innerHTML=`<div class="card welcome"><svg width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" class="rg"/><circle cx="42" cy="42" r="34" class="rp" stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle">${SC}/${T}</text></svg>
+ <div><h2>Welcome, ${esc(v.name)} 👋</h2><div class="mu">${DN} done · ${SC-DN} fixed · ${T-SC} waiting for a time</div>${next?`<div class="next">Next: <b>${esc(next.designation)}</b> · ${esc(pretty(next.date))} ${esc(next.start)} · ${esc(next.location)}</div>`:''}</div><button class="ghost noprint" onclick="window.print()">🖨 Print</button></div>
+ <h4 class="grp">People you will meet</h4><div class="plist">${it.map(personCard).join('')||'<div class="card empty">No meetings assigned yet.</div>'}</div>`;}
+
+boot();
+</script>
+</body>
+</html>
