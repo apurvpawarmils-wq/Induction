@@ -87,7 +87,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const API_URL='https://script.google.com/macros/s/AKfycbw-zj47STYc9bMNW0G2-J4vGutmLf5jyDLhUSeMB3O4a6WzAXSln3xCGy3gXREFeoYn/exec';   // GitHub mode: paste your Apps Script Web app URL between the quotes. Leave empty when served by Apps Script.
 let _p=0;const fin=()=>{_p=Math.max(0,_p-1);if(!_p)$('busy').hidden=true;};
 const run=(fn,...a)=>{_p++;$('busy').hidden=false;
- if(API_URL)return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:a})}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error);return j.data;}).finally(fin);
+ if(API_URL){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),40000);return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:a}),signal:ac.signal}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error);return j.data;}).catch(e=>{throw e.name==='AbortError'?new Error('The server is taking too long. Please try again.'):e;}).finally(()=>{clearTimeout(tm);fin();});}
  return new Promise((ok,no)=>google.script.run.withSuccessHandler(r=>{fin();ok(r);}).withFailureHandler(e=>{fin();no(new Error(e.message||e));})[fn](...a));};
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const mins=t=>+t.slice(0,2)*60+ +t.slice(3,5),hhmm=m=>pad(Math.floor(m/60))+':'+pad(m%60);
@@ -109,18 +109,21 @@ function showLogin(){resetUI();
  <div class="who3"><button class="whobtn" onclick="pickRole('head')"><span>🧑‍💼</span><b>I’m a Head</b><small>Unit · Function · Department · Section</small></button>
  <button class="whobtn" onclick="pickRole('joinee')"><span>🆕</span><b>I’m a New Joinee</b><small>See who to meet and when</small></button></div>
  <button class="ghost sm" onclick="pickRole('hr')">HR login</button></div></div>`;
- getDir().catch(()=>{});}
-let _dirT=0;async function getDir(force){if(!A.dir||force||Date.now()-_dirT>60000){A.dir=await run('getDirectory');_dirT=Date.now();}return A.dir;}
+ getDir(true).catch(()=>{});}
+let _dirT=0;try{A.dir=JSON.parse(localStorage.getItem('ih_dir')||'null');}catch(e){}
+async function getDir(force){if(A.dir&&!force&&Date.now()-_dirT<300000)return A.dir;A.dir=await run('getDirectory');_dirT=Date.now();try{localStorage.setItem('ih_dir',JSON.stringify(A.dir));}catch(e){}return A.dir;}
 async function pickRole(r){
  if(r==='hr'){$('app').innerHTML=`<div class="hero"><div class="login card"><div class="logo big">IH</div><h3>HR login</h3><input id="code" class="big" type="password" placeholder="••••••" autofocus><button class="btn" onclick="doLogin()">Continue →</button><button class="ghost sm" onclick="showLogin()">← Back</button></div></div>`;$('code').addEventListener('keydown',e=>e.key==='Enter'&&doLogin());return;}
- $('app').innerHTML='<div class="card empty">Loading…</div>';
- try{const d=await getDir(true);r==='head'?headPicker(d):joineePicker(d);}catch(e){toast(e.message,false);showLogin();}}
+ A.view='pick-'+r;const show=d=>r==='head'?headPicker(d):joineePicker(d);
+ if(A.dir){show(A.dir);getDir(true).then(d=>{if(A.view==='pick-'+r&&!($('hs')&&$('hs').value))show(d);}).catch(()=>{});return;}
+ $('app').innerHTML='<div class="card empty">Loading…<br><span class="sm">The first load after a quiet period can take up to 10 seconds.</span></div>';
+ try{show(await getDir(true));}catch(e){toast(e.message,false);showLogin();}}
 function headPicker(d){const L={UH:'Unit Head',FH:'Function Heads',DH:'Department Heads',SH:'Section Heads'};
  $('app').innerHTML=`<div class="row between"><h2>Tap your designation</h2><button class="ghost sm" onclick="showLogin()">← Back</button></div><input id="hs" class="search" placeholder="Search…" oninput="filterTiles()">`+
  ['UH','FH','DH','SH'].map(l=>{const hs=d.heads.filter(x=>x.level===l);return hs.length?`<h4 class="grp">${L[l]}</h4><div class="tiles">${hs.map(x=>`<button class="tile card lift" data-t="${esc((x.designation+' '+x.department).toLowerCase())}" onclick="askPw('head','${esc(x.id)}')"><b>${esc(x.designation)}</b><span class="mu sm">📍 ${esc(x.location||'—')}</span></button>`).join('')}</div>`:'';}).join('');}
 function joineePicker(d){$('app').innerHTML=`<div class="row between"><h2>Tap your name</h2><button class="ghost sm" onclick="showLogin()">← Back</button></div>`+
  (d.joinees.length?`<input id="hs" class="search" placeholder="Search…" oninput="filterTiles()"><div class="tiles">${d.joinees.map(x=>`<button class="tile card lift" data-t="${esc((x.name+' '+x.department).toLowerCase())}" onclick="askPw('joinee','${esc(x.id)}')"><b>${esc(x.name)}</b><span class="mu sm">${esc([x.function,x.department].filter(Boolean).join(' · '))}</span></button>`).join('')}</div>`:'<div class="card empty">Your name isn’t here yet. Please ask HR to add you.</div>');}
-function askPw(role,id){const d=A.dir,item=role==='head'?d.heads.find(x=>x.id===id):d.joinees.find(x=>x.id===id),label=role==='head'?item.designation:item.name;A.pw={role,id};
+function askPw(role,id){A.view='';const d=A.dir,item=role==='head'?d.heads.find(x=>x.id===id):d.joinees.find(x=>x.id===id),label=role==='head'?item.designation:item.name;A.pw={role,id};
  $('app').innerHTML=`<div class="hero"><div class="login card"><div class="logo big">IH</div><h3>${esc(label)}</h3><p class="mu sm" style="margin:0">Enter your password</p>
  <input id="pw" class="big" type="password" placeholder="••••••" autofocus><label class="sm mu"><input type="checkbox" id="rem" style="width:auto"> Stay signed in on this device</label>
  <button class="btn" onclick="doPw()">Continue →</button><button class="ghost sm" onclick="pickRole('${role}')">← Back</button></div></div>`;
@@ -129,7 +132,7 @@ async function doPw(){const p=$('pw').value.trim();if(!p)return;const b=document
  if(!await enter((A.pw.role==='head'?'hd:':'jn:')+A.pw.id+':'+p,false,$('rem').checked)){b.disabled=false;b.textContent='Continue →';$('pw').select();}}
 function filterTiles(){const q=$('hs').value.toLowerCase();document.querySelectorAll('.tile').forEach(t=>t.hidden=!t.dataset.t.includes(q));}
 async function enter(c,silent,rem){
- try{const r=await run('login',c);A.code=c;A.role=r.role;A.admin=r.role==='hr'?c:'';$('who').textContent=r.role==='hr'?'HR Admin':r.label;
+ try{A.view='';const r=await run('login',c);A.code=c;A.role=r.role;A.admin=r.role==='hr'?c:'';$('who').textContent=r.role==='hr'?'HR Admin':r.label;
   ['who','out','live'].forEach(i=>$(i).hidden=false);clearInterval(A.timer);A.timer=setInterval(tick,40000);first(r);if(r.role!=='hr'&&rem)remember(c);return true;}
  catch(e){if(!silent)toast(e.message,false);return false;}}
 async function doLogin(){const c=$('code').value.trim();if(!c)return;const b=document.querySelector('.login .btn');b.disabled=true;b.textContent='Checking…';if(!await enter(c)){b.disabled=false;b.textContent='Continue →';}}
