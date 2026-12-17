@@ -64,6 +64,11 @@ button.tile{text-align:left;color:var(--tx);font:inherit}
 .day{display:flex;flex-direction:column;align-items:center;padding:5px 0;border-radius:10px;background:rgba(148,163,184,.15)}.day small{color:var(--mu);font-size:11px}.day b{font-size:16px;line-height:1.1}.day span{font-size:11.5px;font-weight:700}.day.ok{background:rgba(16,185,129,.17);color:var(--okfg)}.day.low{background:rgba(245,158,11,.18);color:#b45309}.day.no span{color:var(--mu);font-weight:400}
 @media(prefers-color-scheme:dark){.day.low{color:#fbbf24}}
 .fr{padding:5px 0;border-top:1px dashed var(--ln);font-size:13px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.fr b{min-width:78px}.rng{background:rgba(16,185,129,.15);color:var(--okfg);border-radius:8px;padding:1px 8px;font-weight:600}
+.jhead{margin-bottom:14px}
+.agenda{display:flex;flex-direction:column;gap:10px;max-width:640px}.dayrow{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:start;animation:up .35s both}.dayrow.past{opacity:.55}
+.dbadge{display:flex;flex-direction:column;align-items:center;padding:8px 0;border-radius:14px;background:var(--card);border:1px solid var(--ln)}.dbadge small{color:var(--mu);font-size:11px;font-weight:600}.dbadge b{font-size:24px;line-height:1.1}.dayrow.today .dbadge{background:linear-gradient(135deg,var(--br),var(--br2));border-color:transparent}.dayrow.today .dbadge *{color:#fff}
+.blocks{display:flex;flex-direction:column;gap:7px}.blk{display:flex;gap:12px;align-items:center;padding:9px 12px;border-radius:12px;border-left:4px solid var(--sch);background:rgba(59,130,246,.12)}.blk.done{border-color:var(--done);background:rgba(16,185,129,.13)}
+.blk .tm{font-weight:700;font-size:14px;min-width:96px}.blk .wh{display:flex;flex-direction:column;flex:1;line-height:1.3}.blk .wh small{color:var(--mu);font-size:12px}.blk .ok{color:var(--okfg);font-weight:800}
 </style>
 </head>
 <body>
@@ -79,7 +84,7 @@ button.tile{text-align:left;color:var(--tx);font:inherit}
 const A={admin:'',code:'',role:'',screen:'',as:null,tab:'ov',timer:null,pick:new Set()};let S={};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const API_URL='https://script.google.com/macros/s/AKfycbw-zj47STYc9bMNW0G2-J4vGutmLf5jyDLhUSeMB3O4a6WzAXSln3xCGy3gXREFeoYn/exec';   // GitHub mode: paste your Apps Script Web app URL between the quotes. Leave empty when served by Apps Script.
+const API_URL='';   // GitHub mode: paste your Apps Script Web app URL between the quotes. Leave empty when served by Apps Script.
 let _p=0;const fin=()=>{_p=Math.max(0,_p-1);if(!_p)$('busy').hidden=true;};
 const run=(fn,...a)=>{_p++;$('busy').hidden=false;
  if(API_URL)return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:a})}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error);return j.data;}).finally(fin);
@@ -218,23 +223,15 @@ function openBlock(){const v=A.v;modal(`<h3>Block my time</h3><p class="mu sm" s
 async function doBlock(){try{setHead(await run('blockTime',A.code,$('bd').value,$('bs').value,$('be').value,$('br').value.trim()));toast('Time blocked',true);openBlock();}catch(e){toast(e.message,false);}}
 async function doUnblock(id){try{setHead(await run('unblock',A.code,id));openBlock();}catch(e){toast(e.message,false);}}
 
-/* ---------- joinee ---------- */
+/* ---------- joinee: simple calendar of the times heads have booked ---------- */
 async function loadJoinee(){A.screen='joinee';try{A.jv=await run('getJoineeView',A.code);stamp();renderJoinee();}catch(e){toast(e.message,false);}}
-const fmtDur=m=>m<=0?'—':m<60?m+'m':(m%60?(m/60).toFixed(1):m/60)+'h';
-const rangeMins=r=>r.reduce((s,x)=>s+mins(x[1])-mins(x[0]),0);
-function availHTML(av){if(!av||!av.length)return '';
- const strip=av.map(d=>{const m=rangeMins(d.free),c=m>=60?'ok':m>0?'low':'no',dt=new Date(d.date+'T00:00:00');return `<div class="day ${c}"><small>${DOW[dt.getDay()]}</small><b>${dt.getDate()}</b><span>${fmtDur(m)}</span></div>`;}).join('');
- const det=av.map(d=>`<div class="fr"><b>${esc(pretty(d.date))}</b>${d.free.length?d.free.map(r=>`<span class="rng">${r[0]}–${r[1]}</span>`).join(''):'<span class="mu"> No free time</span>'}</div>`).join('');
- return `<details class="av"><summary><div class="week">${strip}</div><span class="mu sm">Free time per day · tap for exact times</span></summary>${det}</details>`;}
-function personCard(i){const st=i.status;
- return `<div class="card pc"><div class="row between"><b>${esc(i.designation)}</b><span class="tag ${cls(st)}">${st==='Pending'?'Time awaited':st}</span></div>
- <div class="mu sm">${esc(i.coverage||'')}</div>
- <div class="when">${i.date?`📅 <b>${esc(pretty(i.date))}</b> · ${esc(i.start)}–${esc(i.end)} · `:''}📍 ${esc(i.location||'')}${i.contact?` · ☎ ${esc(i.contact)}`:''}</div>${st==='Pending'?availHTML(i.avail):''}</div>`;}
-function renderJoinee(){const v=A.jv,it=v.items,T=it.length,SC=it.filter(i=>i.status!=='Pending').length,DN=it.filter(i=>i.status==='Done').length,today=ymd(new Date());
- const next=it.find(i=>i.status==='Scheduled'&&i.date>=today),C=2*Math.PI*34,off=C*(1-(T?SC/T:0));
- $('app').innerHTML=`<div class="card welcome"><svg width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" class="rg"/><circle cx="42" cy="42" r="34" class="rp" stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle">${SC}/${T}</text></svg>
- <div><h2>Welcome, ${esc(v.name)} 👋</h2><div class="mu">${DN} done · ${SC-DN} fixed · ${T-SC} waiting for a time</div>${next?`<div class="next">Next: <b>${esc(next.designation)}</b> · ${esc(pretty(next.date))} ${esc(next.start)} · ${esc(next.location)}</div>`:''}</div><button class="ghost noprint" onclick="window.print()">🖨 Print</button></div>
- <h4 class="grp">People you will meet</h4><div class="plist">${it.map(personCard).join('')||'<div class="card empty">No meetings assigned yet.</div>'}</div>`;}
+function renderJoinee(){const v=A.jv,booked=v.items.filter(i=>i.status!=='Pending'),wait=v.items.length-booked.length,today=ymd(new Date()),g={};
+ booked.forEach(i=>(g[i.date]=g[i.date]||[]).push(i));
+ const days=Object.keys(g).sort();
+ $('app').innerHTML=`<div class="row between jhead"><div><h2>Hi, ${esc(v.name)} 👋</h2><div class="mu sm">${booked.length} meeting${booked.length===1?'':'s'} booked${wait?` · ${wait} still to be scheduled`:' · all scheduled'}</div></div><button class="ghost sm noprint" onclick="window.print()">🖨 Print</button></div>`+
+ (days.length?`<div class="agenda">${days.map(d=>{const dt=new Date(d+'T00:00:00');return `<div class="dayrow ${d===today?'today':''} ${d<today?'past':''}"><div class="dbadge"><small>${d===today?'Today':DOW[dt.getDay()]}</small><b>${dt.getDate()}</b><small>${MON[dt.getMonth()]}</small></div>
+  <div class="blocks">${g[d].map(i=>`<div class="blk ${cls(i.status)}"><span class="tm">${esc(i.start)}–${esc(i.end)}</span><span class="wh"><b>${esc(i.designation)}</b><small>📍 ${esc(i.location||'')}</small></span>${i.status==='Done'?'<span class="ok">✓</span>':''}</div>`).join('')}</div></div>`;}).join('')}</div>`
+  :'<div class="card empty">No meetings are booked yet.<br>Your heads will add their times here.</div>');}
 
 boot();
 </script>
