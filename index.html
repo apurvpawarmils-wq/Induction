@@ -84,7 +84,7 @@ button.tile{text-align:left;color:var(--tx);font:inherit}
 const A={admin:'',code:'',role:'',screen:'',as:null,tab:'ov',timer:null,pick:new Set()};let S={};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const API_URL='';   // GitHub mode: paste your Apps Script Web app URL between the quotes. Leave empty when served by Apps Script.
+const API_URL='https://script.google.com/macros/s/AKfycbw-zj47STYc9bMNW0G2-J4vGutmLf5jyDLhUSeMB3O4a6WzAXSln3xCGy3gXREFeoYn/exec';   // GitHub mode: paste your Apps Script Web app URL between the quotes. Leave empty when served by Apps Script.
 let _p=0;const fin=()=>{_p=Math.max(0,_p-1);if(!_p)$('busy').hidden=true;};
 const run=(fn,...a)=>{_p++;$('busy').hidden=false;
  if(API_URL)return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:a})}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error);return j.data;}).finally(fin);
